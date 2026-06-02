@@ -1,0 +1,17 @@
+# Data
+data/
+*.csv
+*.xlsx
+*.xls
+
+# Figures
+figures/
+*.png
+*.pdf
+*.jpg
+
+# R artifacts
+*.RData
+*.Rhistory
+.Rproj.user/
+

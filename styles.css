@@ -1,0 +1,235 @@
+/* ============================================================
+   UCSB NRS Brand Styles — styles.css
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap');
+
+:root {
+  --nrs-blue:      #3A6180;
+  --nrs-orange:    #F89322;
+  --nrs-gold:      #ECBD5F;
+  --nrs-tan:       #C8A866;
+  --nrs-sage:      #8B9556;
+  --nrs-teal:      #6A8E7F;
+  --nrs-grey:      #646464;
+  --nrs-offwhite:  #F8F6F1;
+  --nrs-darkblue:  #2A4A60;
+}
+
+/* --- Body --- */
+body {
+  font-family: 'Nunito', sans-serif;
+  font-size: 16px;
+  color: #3a3a3a;
+  background-color: var(--nrs-offwhite);
+  line-height: 1.75;
+}
+
+/* --- Page background behind the content column --- */
+.page-layout-article,
+.quarto-container {
+  background-color: var(--nrs-offwhite);
+}
+
+/* --- Main content area gets a white card feel --- */
+#quarto-content main {
+  background-color: #ffffff;
+  padding: 2rem 2.5rem;
+  border-radius: 6px;
+  box-shadow: 0 1px 6px rgba(58, 97, 128, 0.08);
+}
+
+/* --- Title block --- */
+.quarto-title h1.title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--nrs-blue);
+  border-bottom: 4px solid var(--nrs-gold);
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.quarto-title .subtitle {
+  color: var(--nrs-teal);
+  font-size: 1.05rem;
+  font-weight: 400;
+  margin-top: 0.25rem;
+}
+
+.quarto-title-meta {
+  color: var(--nrs-grey);
+  font-size: 0.85rem;
+  border-top: 1px solid var(--nrs-gold);
+  padding-top: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+/* --- Headings --- */
+h1, h2, h3, h4 {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  color: var(--nrs-blue);
+}
+
+h2 {
+  border-bottom: 2px solid var(--nrs-gold);
+  padding-bottom: 0.25rem;
+  margin-top: 2.5rem;
+}
+
+h3 {
+  color: var(--nrs-teal);
+  margin-top: 1.75rem;
+}
+
+/* --- TOC --- */
+#TOC {
+  background-color: #ffffff;
+  border-left: 3px solid var(--nrs-gold);
+  border-radius: 4px;
+  padding: 1rem;
+}
+
+#TOC .toc-title {
+  font-weight: 700;
+  color: var(--nrs-blue);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+#TOC a {
+  color: var(--nrs-grey);
+  font-size: 0.88rem;
+}
+
+#TOC a:hover,
+#TOC a.active {
+  color: var(--nrs-blue);
+  font-weight: 600;
+}
+
+/* --- Links --- */
+a {
+  color: var(--nrs-teal);
+  text-decoration: none;
+}
+a:hover {
+  color: var(--nrs-blue);
+  text-decoration: underline;
+}
+
+/* --- Callouts --- */
+.callout-note {
+  border-left: 4px solid var(--nrs-blue) !important;
+  background-color: #eef3f7 !important;
+}
+
+.callout-note .callout-title {
+  color: var(--nrs-blue) !important;
+}
+
+.callout-tip {
+  border-left: 4px solid var(--nrs-teal) !important;
+  background-color: #edf4f2 !important;
+}
+
+.callout-tip .callout-title {
+  color: var(--nrs-teal) !important;
+}
+
+.callout-warning {
+  border-left: 4px solid var(--nrs-orange) !important;
+  background-color: #fef6ec !important;
+}
+
+/* --- Code blocks --- */
+pre.sourceCode {
+  background-color: #f2efe9;
+  border-left: 3px solid var(--nrs-tan);
+  border-radius: 4px;
+  font-size: 0.85rem;
+}
+
+code {
+  color: var(--nrs-darkblue);
+  background-color: #edeae3;
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+  font-size: 0.88em;
+}
+
+/* Code fold button */
+.code-fold-btn {
+  color: var(--nrs-teal) !important;
+  border-color: var(--nrs-teal) !important;
+  font-size: 0.8rem;
+}
+
+/* --- Tables --- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.93rem;
+  margin: 1.25rem 0;
+}
+
+thead tr {
+  background-color: var(--nrs-blue);
+  color: #ffffff;
+}
+
+thead th {
+  font-weight: 600;
+  padding: 0.6rem 0.75rem;
+  letter-spacing: 0.02em;
+}
+
+tbody tr:nth-child(even) {
+  background-color: #f2efe9;
+}
+
+tbody tr:hover {
+  background-color: #e8f0f5;
+}
+
+td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #ddd;
+}
+
+/* --- Horizontal rule --- */
+hr {
+  border: none;
+  border-top: 2px solid var(--nrs-gold);
+  margin: 2.5rem 0;
+  opacity: 0.6;
+}
+
+/* --- Figure captions --- */
+figcaption,
+.quarto-figure figcaption {
+  font-size: 0.82rem;
+  color: var(--nrs-grey);
+  font-style: italic;
+  text-align: center;
+  margin-top: 0.4rem;
+}
+
+/* --- Section anchors (the viz headings) --- */
+h3[id^="viz"] {
+  background-color: var(--nrs-offwhite);
+  border-left: 4px solid var(--nrs-orange);
+  padding: 0.4rem 0.75rem;
+  border-radius: 0 4px 4px 0;
+  color: var(--nrs-blue);
+}
+
+/* --- Footer --- */
+#quarto-footer,
+.nav-footer {
+  background-color: var(--nrs-blue);
+  color: #ffffff;
+  font-size: 0.82rem;
+  padding: 0.75rem 1rem;
+}

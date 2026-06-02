@@ -1,0 +1,1343 @@
+---
+title: "Visualizing Impact and Engagement Across UCSB's Natural Reserve System"
+subtitle: "A reproducible workflow for communicating UCSB NRS impact through data."
+author: "Sarayu Ramnath"
+date: "2026-06-05"  
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    toc-title: "On This Page"
+    toc-location: right
+    smooth-scroll: true
+    theme: cosmo
+    css: styles.css
+    embed-resources: true
+    code-fold: true
+    code-summary: "Show code"
+    fig-align: center
+    fig-cap-location: bottom
+    callout-appearance: minimal
+knitr:
+  opts_chunk:
+    dev: "ragg_png"
+    dpi: 150
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{r setup, include=FALSE}
+# ===================================================================
+# SHARED SETUP — runs once, used by all visualizations
+# ===================================================================
+
+library(tidyverse)
+library(sf)
+library(tigris)
+library(here)
+library(systemfonts)
+library(ggalluvial)
+library(ggimage)
+
+options(tigris_use_cache = TRUE)
+
+# -------------------------------------------------------------------
+# Load Data
+# -------------------------------------------------------------------
+# [FILL IN: confirm paths match your /data folder structure]
+rams_long       <- read_csv(here::here("data", "rams_fy2425_tidy_all.csv"))
+rams_sites      <- read_csv(here::here("data", "rams_fy2425_tidy_sites.csv"))
+rams_system     <- read_csv(here::here("data", "rams_fy2425_tidy_system.csv"))
+public_user_raw <- read_csv(here::here("data", "public_user_groups_fy24-25.csv"))
+
+# -------------------------------------------------------------------
+# Fonts
+# [DIN/ Nunito Fonts in "fonts" folder
+# -------------------------------------------------------------------
+
+register_font(
+  name   = "din",
+  plain  = here::here("fonts","DIN","D-DIN.otf"),
+  bold   = here::here("fonts","DIN","D-DIN-Bold.otf"),
+  italic = here::here("fonts", "DIN","D-DIN-Italic.otf")
+)
+
+register_font(
+  name   = "nunito",
+  plain  = here::here("fonts", "Nunito", "Nunito-Regular.ttf"),
+  bold   = here::here("fonts", "Nunito", "Nunito-Bold.ttf"),
+  italic = here::here("fonts", "Nunito", "Nunito-Italic.ttf")
+)
+# -------------------------------------------------------------------
+# NRS Brand Color Palette
+# -------------------------------------------------------------------
+nrs_orange <- "#F89322"
+nrs_tan    <- "#C8A866"
+nrs_gold   <- "#ECBD5F"
+nrs_sage   <- "#8B9556"
+nrs_teal   <- "#6A8E7F"
+nrs_blue   <- "#3A6180"
+nrs_grey   <- "#646464"
+nrs_black  <- "#000000"
+nrs_white  <- "#FFFFFF"
+
+nrs_blue_light <- "#6A9AB8"
+nrs_sage_dark  <- "#5C6B3A"
+
+# Reserve-level colors
+nrs_slough  <- "#8A8060"
+nrs_pine    <- "#3D6B5E"
+nrs_moss    <- "#4F5E2A"
+nrs_rust    <- "#C45E1A"
+nrs_purple  <- "#6B5C7A"
+nrs_steel   <- "#3D6480"
+nrs_slate   <- "#4A4A4A"
+
+reserve_colors <- c(
+  "Coal Oil Point"         = nrs_slough,
+  "Carpinteria Salt Marsh" = nrs_pine,
+  "Rancho Marino"          = nrs_moss,
+  "Santa Cruz Island"      = nrs_rust,
+  "Sedgwick"               = nrs_purple,
+  "SNARL"                  = nrs_steel,
+  "Valentine"              = nrs_slate
+)
+
+reserve_colors_code <- c(
+  "copr"      = nrs_slough,
+  "csmr"      = nrs_pine,
+  "rmr"       = nrs_moss,
+  "scir"      = nrs_rust,
+  "sedg"      = nrs_purple,
+  "snarl"     = nrs_steel,
+  "valentine" = nrs_slate
+)
+
+inst_colors <- c(
+  "UCSB Affiliates"       = nrs_blue,
+  "UC Affiliates"         = nrs_blue_light,
+  "UC"                    = nrs_blue_light,
+  "Cal State University"  = nrs_sage,
+  "CSU"                   = nrs_sage,
+  "CA Community Colleges" = nrs_gold,
+  "CA Comm College"       = nrs_gold,
+  "Other CA Colleges"     = nrs_tan,
+  "Out of State"          = nrs_orange,
+  "K-12 Schools"          = "#8B9E6E",
+  "K-12"                  = "#8B9E6E",
+  "NGO / Non-Profit"      = nrs_teal,
+  "Government"            = "#7A9EB0",
+  "Business"              = "#B07A7A",
+  "Community / Public"    = "#8A6E5A",
+  "Individual"            = nrs_tan,
+  "Tribal Community"      = nrs_sage_dark
+)
+
+# -------------------------------------------------------------------
+# Font Size Constants
+# -------------------------------------------------------------------
+TITLE_SIZE    <- 28
+SUBTITLE_SIZE <- 18
+CAPTION_SIZE  <- 11
+AXIS_SIZE     <- 16
+LABEL_SIZE    <- 7
+LEGEND_SIZE   <- 14
+
+# -------------------------------------------------------------------
+# Brand Themes
+# -------------------------------------------------------------------
+theme_nrs <- function(base_size = 35) {
+  theme_minimal(base_family = "nunito", base_size = base_size) +
+  theme(
+    plot.title       = element_text(family = "din", face = "bold",
+                                    size   = base_size + 10, color = nrs_blue),
+    plot.subtitle    = element_text(family = "nunito", size = base_size + 5,
+                                    color  = nrs_grey),
+    plot.caption     = element_text(family = "nunito", size = base_size - 4,
+                                    color  = nrs_grey, hjust = 0),
+    axis.title       = element_text(family = "nunito", color = nrs_grey,
+                                    size   = base_size),
+    axis.text        = element_text(family = "nunito", color = nrs_grey,
+                                    size   = base_size - 1),
+    panel.grid.major = element_line(color = nrs_gold, linetype = "dotted"),
+    panel.grid.minor = element_blank(),
+    legend.title     = element_text(family = "din", face = "bold",
+                                    color  = nrs_blue, size = base_size - 1),
+    legend.text      = element_text(family = "nunito", color = nrs_grey,
+                                    size   = base_size - 2),
+    plot.background  = element_blank(),
+    panel.background = element_blank(),
+    plot.margin      = margin(16, 16, 16, 16)
+  )
+}
+
+theme_nrs_void <- function() {
+  theme_void(base_family = "nunito") +
+  theme(
+    plot.title       = element_text(family = "din", face = "bold",
+                                    size   = TITLE_SIZE, color = nrs_blue,
+                                    margin = margin(b = 6)),
+    plot.subtitle    = element_text(family = "nunito", size = SUBTITLE_SIZE,
+                                    color  = nrs_grey,
+                                    margin = margin(b = 12)),
+    plot.caption     = element_text(family = "nunito", size = CAPTION_SIZE,
+                                    color  = nrs_grey, hjust = 0),
+    legend.position  = "bottom",
+    legend.direction = "horizontal",
+    legend.title     = element_text(family = "din", face = "bold",
+                                    color  = nrs_blue, size = LEGEND_SIZE),
+    legend.text      = element_text(family = "nunito", color = nrs_grey,
+                                    size   = LEGEND_SIZE),
+    legend.key.size  = unit(0.9, "cm"),
+    plot.background  = element_rect(fill = "transparent", color = NA),
+    panel.background = element_rect(fill = "transparent", color = NA),
+    plot.margin      = margin(24, 24, 24, 24)
+  )
+}
+```
+
+------------------------------------------------------------------------
+
+## The Project
+
+The [UC Santa Barbara Natural Reserve System](https://nrs.ucsb.edu/) (UCSB NRS) is the largest manager within [UC Nature](https://ucnature.org/), stewarding seven reserves that span California's coastal bluffs, oak woodlands, high Sierra, and island ecosystems. These places are used for research, education, and community engagement — but much of that story was invisible to anyone outside the academic system.
+
+This project was developed for Conner Philson and the UCSB NRS team as part of the ESM 449 Communication Capstone at the Bren School of Environmental Science & Management. The goal: build a suite of data visualizations that make the reserve system's reach legible to a broader public, and weave them into an updated infographic that the team can use and update.
+
+<!-- [FILL IN: add 1–2 sentences about what drew you to this project or why this communication challenge felt important to you personally] -->
+
+::: callout-note
+**Data source:** All metrics come from [RAMS](https://rams.ucnature.org/), the UC Nature reserve management platform, for fiscal year 2024–25. Partner organization data was collected from the public use records maintained by each reserve.
+:::
+
+------------------------------------------------------------------------
+
+## The Reserves
+
+UCSB NRS manages seven geographically and ecologically distinct reserves. Together, they host thousands of visitors each year across research, education, and public service activities.
+
+| Reserve | Location | Habitat |
+|------------------------|------------------------|------------------------|
+| Coal Oil Point (COPR) | Goleta | Coastal dunes & wetlands |
+| Carpinteria Salt Marsh (CSMR) | Carpinteria | Salt marsh & estuary |
+| Rancho Marino (RMR) | Cambria | Coastal scrub & bluffs |
+| Santa Cruz Island (SCIR) | Channel Islands | Island chaparral & oak woodland |
+| Sedgwick | Santa Ynez Valley | Oak savanna & grassland |
+| SNARL | Mammoth Lakes | Subalpine forest & meadow |
+| Valentine | Bishop | High desert & riparian |
+
+------------------------------------------------------------------------
+
+## The Data
+
+Three datasets from RAMS were used across all visualizations. After export, each was cleaned and restructured in R before visualization.
+
+```{r data-preview, eval=FALSE}
+# Quick glimpse of each dataset shape
+# [FILL IN: uncomment and run locally to verify column names match your cleaning scripts]
+# glimpse(rams_system)
+# glimpse(rams_sites)
+# glimpse(public_user_raw)
+```
+
+**`rams_fy2425_tidy_system.csv`** — system-level visitor counts by visitor type and institution, used for Viz 1.
+
+**`rams_fy2425_tidy_sites.csv`** — site-level user day totals by reserve, used for Viz 3.
+
+**`public_user_groups_fy24-25.csv`** — one row per partner organization per reserve, with institution type, used for Viz 2 and Viz 4.
+
+<!-- [FILL IN: note any data limitations, known gaps, or caveats about the RAMS export — e.g., NAs in certain columns, how "user days" are defined, whether all reserves reported consistently] -->
+
+------------------------------------------------------------------------
+
+## The Visualizations
+
+Four visualizations were developed and refined for inclusion in the infographic. Each was designed to communicate a distinct dimension of the reserve system's impact.
+
+------------------------------------------------------------------------
+
+### #1 Serving Learners Across California {#viz1}
+
+*Who visits the reserves and where do they come from?*
+
+The stacked bar chart breaks down reserve visitors into UCSB NRS's three mission pillars: Research, Education, and Public Service, and shows the institutional origin of visitors within each group. A key finding: UCSB affiliates are only one slice of a much wider learning community, with educational institutions such as K–12 schools, community colleges, CSU campuses, NG
+
+```{r viz1-stacked-bar}
+#| fig-width: 10
+#| fig-height: 4
+# ===================================================================
+# VIZ 1 — Stacked Bar: Visitors by Institution & Group
+# ===================================================================
+
+education_long <- rams_system |>
+  mutate(
+    visitor_group = case_when(
+      visitor_type %in% c(
+        "Faculty",
+        "Research Scientist/Post Doc",
+        "Research Assistant (non-student/faculty/postdoc)",
+        "Graduate Student"
+      )                                                     ~ "Research",
+      visitor_type %in% c(
+        "Undergraduate Student",
+        "K-12 Instructor",
+        "K-12 Student"
+      )                                                     ~ "Education",
+      visitor_type %in% c(
+        "Professional", "Docent", "Volunteer",
+        "Other", "Reserve Staff"
+      )                                                     ~ "Public Service",
+      TRUE                                                  ~ "Other"
+    ),
+    visitor_group = factor(visitor_group,
+                           levels = c("Research", "Education", "Public Service"))
+  ) |>
+  select(visitor_group,
+         uc_home_users, uc_other_users, csu_users,
+         ca_comm_college_users, other_ca_college_users,
+         out_of_state_college_users, k12_school_users,
+         ngo_users, government_users, business_users, other_users) |>
+  pivot_longer(
+    cols      = ends_with("_users"),
+    names_to  = "institution",
+    values_to = "users"
+  ) |>
+  mutate(
+    institution = case_when(
+      institution == "uc_home_users"              ~ "UCSB Affiliates",
+      institution == "uc_other_users"             ~ "UC Affiliates",
+      institution == "csu_users"                  ~ "Cal State University",
+      institution == "ca_comm_college_users"      ~ "CA Community Colleges",
+      institution == "other_ca_college_users"     ~ "Other CA Colleges",
+      institution == "out_of_state_college_users" ~ "Out of State",
+      institution == "k12_school_users"           ~ "K-12 Schools",
+      institution == "ngo_users"                  ~ "NGO / Non-Profit",
+      institution == "government_users"           ~ "Government",
+      institution == "business_users"             ~ "Business",
+      institution == "other_users"                ~ "Community / Public"
+    ),
+    institution = factor(institution, levels = c(
+      "UCSB Affiliates", "UC Affiliates", "Cal State University",
+      "CA Community Colleges", "Other CA Colleges", "Out of State",
+      "K-12 Schools", "NGO / Non-Profit", "Government", "Business",
+      "Community / Public"
+    ))
+  ) |>
+  group_by(visitor_group, institution) |>
+  summarise(users = sum(users, na.rm = TRUE), .groups = "drop") |>
+  arrange(visitor_group, institution) |>
+  group_by(visitor_group) |>
+  mutate(
+    pct        = users / sum(users),
+    n_total    = sum(users),
+    cumsum_pct = cumsum(pct),
+    midpoint   = cumsum_pct - pct / 2
+  ) |>
+  ungroup() |>
+  filter(users > 0)
+
+n_labels <- education_long |> distinct(visitor_group, n_total)
+
+v1 <- ggplot(education_long,
+             aes(x = visitor_group, y = pct, fill = institution)) +
+  geom_col(width = 0.6) +
+  geom_text(
+    data        = n_labels,
+    aes(x = visitor_group, y = 1.02,
+        label = paste0("n = ", scales::comma(n_total))),
+    inherit.aes = FALSE,
+    hjust       = 0,
+    size        = 3.5,
+    color       = nrs_grey,
+    fontface    = "italic"
+  ) +
+  coord_flip(clip = "off") +
+  scale_y_continuous(
+    labels = scales::percent,
+    expand = expansion(mult = c(0, 0.15))
+  ) +
+  scale_fill_manual(values = inst_colors, name = NULL) +
+  labs(
+    title    = "Serving Learners Across California",
+    subtitle = "Most reserve visitors aren't UC students — they're California's broader learning community.",
+    x        = NULL,
+    y        = NULL
+  ) +
+  theme_nrs(base_size = 12) +
+  theme(
+    legend.position      = "bottom",
+    legend.direction     = "horizontal",
+    legend.text          = element_text(size = 9),
+    legend.key.size      = unit(0.5, "cm"),
+    legend.justification = "left",
+    panel.grid.major     = element_blank(),
+    plot.background      = element_blank(),
+    panel.background     = element_blank()
+  ) +
+  guides(fill = guide_legend(nrow = 2, reverse = TRUE))
+v1
+```
+
+::: callout-tip
+**Design note:** Percentage labels inside the bars were tested but removed to reduce visual clutter — the overall proportion story reads more cleanly without them. The `n =` annotation above each bar gives the raw count context.
+:::
+
+<!-- [FILL IN: add a 2–3 sentence narrative about what this chart reveals — e.g., which visitor group surprised you, any notable institution patterns] -->
+
+------------------------------------------------------------------------
+
+### #2 Reserves Sustaining Relationships {#viz2}
+
+*How do partnerships flow from each reserve to the broader community?*
+
+The Sankey (alluvial) diagram maps the 131 partner organizations recorded in RAMS from reserves on the left to institution type on the right. Flow width encodes the number of unique organizations. This visualization makes visible something that raw counts can't: that every reserve has a distinctive partnership profile.
+
+```{r viz2-sankey}
+#| fig-width: 12
+#| fig-height: 8
+# ===================================================================
+# VIZ 2 — Sankey: Reserves → Institution Types
+# ===================================================================
+
+sankey_data <- public_user_raw |>
+  group_by(ucsb_reserve, institution_type) |>
+  summarise(n_orgs = n_distinct(org_name), .groups = "drop") |>
+  filter(!is.na(institution_type), !is.na(ucsb_reserve)) |>
+  mutate(
+    ucsb_reserve = case_when(
+      ucsb_reserve == "copr"      ~ "Coal Oil Point",
+      ucsb_reserve == "csmr"      ~ "Carpinteria Salt Marsh",
+      ucsb_reserve == "rmr"       ~ "Rancho Marino",
+      ucsb_reserve == "scir"      ~ "Santa Cruz Island",
+      ucsb_reserve == "sedg"      ~ "Sedgwick",
+      ucsb_reserve == "snarl"     ~ "SNARL",
+      ucsb_reserve == "valentine" ~ "Valentine",
+      TRUE                        ~ ucsb_reserve
+    ),
+    institution_type = case_when(
+      institution_type == "uc"                  ~ "UC",
+      institution_type == "ngo_non_profit"       ~ "NGO / Non-Profit",
+      institution_type == "k_12"                 ~ "K-12",
+      institution_type == "gov_agency"           ~ "Government",
+      institution_type == "out_of_state_college" ~ "Out of State",
+      institution_type == "csu"                  ~ "CSU",
+      institution_type == "individual"           ~ "Individual",
+      institution_type == "business"             ~ "Business",
+      institution_type == "tribal_community"     ~ "Tribal Community",
+      institution_type == "ca_community_college" ~ "CA Comm College",
+      institution_type == "community_member"     ~ "Community / Public",
+      TRUE                                       ~ institution_type
+    ),
+    ucsb_reserve = factor(ucsb_reserve, levels = names(reserve_colors))
+  )
+
+viz_sankey <- ggplot(
+    sankey_data,
+    aes(axis1 = ucsb_reserve, axis2 = institution_type, y = n_orgs)
+  ) +
+  geom_alluvium(
+    aes(fill = ucsb_reserve),
+    width      = 0.4,
+    alpha      = 0.8,
+    curve_type = "sigmoid"
+  ) +
+  geom_stratum(
+    aes(fill = after_stat(stratum)),
+    width     = 0.4,
+    color     = nrs_white,
+    linewidth = 0.3
+  ) +
+  scale_fill_manual(
+    values   = c(reserve_colors, inst_colors),
+    na.value = nrs_grey,
+    guide    = "none"
+  ) +
+  scale_x_discrete(
+    limits = c("ucsb_reserve", "institution_type"),
+    labels = c("Reserve", "Institution Type"),
+    expand = expansion(mult = 0.1)
+  ) +
+  labs(
+    title    = "Reserves Sustaining Relationships",
+    subtitle = "131 partnerships spanning government, education, nonprofits, and community organizations statewide",
+    caption  = "Flow width = number of unique partner organizations",
+    x        = NULL,
+    y        = NULL
+  ) +
+  theme_nrs_void() +
+  theme(
+    axis.text.x     = element_text(family = "din", face = "bold",
+                                   size   = AXIS_SIZE, color = nrs_blue,
+                                   margin = margin(b = 8)),
+    legend.position = "none"
+  )
+
+viz_sankey
+```
+
+::: callout-tip
+**Design note:** An earlier iteration used `ggforce::geom_parallel_sets()` but `ggalluvial` gave finer control over flow curves at infographic scale. The reserve → institution direction keeps reserves as the subject of the sentence. Stratum labels were added in Affinity Designer following NRS palette and typography guidelines but the in-plot text was removed due to a memory error in R that couldn't be resolved without compromising font rendering across the rest of the document.
+:::
+
+```{r viz2-summary, echo=TRUE}
+# Partnership summary by institution type and reserve
+sankey_data |>
+  group_by(institution_type) |>
+  summarise(total_orgs = sum(n_orgs)) |>
+  arrange(desc(total_orgs))
+
+#Partnership summary by reserve (raw vs. Sankey)
+#Note: raw count is "lower" as it shows unique partnerships per reserves and not repeating.Since partners hold collaborations with multiple UCSB reserves, the Sankey summary count is the correct one to use. 
+public_user_raw |>
+  group_by(ucsb_reserve) |>
+  summarise(raw = n_distinct(org_name)) |>
+  left_join(
+    sankey_data |>
+      mutate(ucsb_reserve = case_when(
+        ucsb_reserve == "Coal Oil Point"      ~ "copr",
+        ucsb_reserve == "Carpinteria Salt Marsh" ~ "csmr",
+        ucsb_reserve == "Rancho Marino"       ~ "rmr",
+        ucsb_reserve == "Santa Cruz Island"   ~ "scir",
+        ucsb_reserve == "Sedgwick"            ~ "sedg",
+        ucsb_reserve == "SNARL"               ~ "snarl",
+        ucsb_reserve == "Valentine"           ~ "valentine"
+      )) |>
+      group_by(ucsb_reserve) |>
+      summarise(sankey = sum(n_orgs)),
+    by = "ucsb_reserve"
+  ) 
+```
+
+<!-- [FILL IN: note any data quality issues found during the 131 vs. 121 discrepancy investigation — was it resolved? what caused it?] -->
+
+------------------------------------------------------------------------
+
+### #3 Nights & Days in the Field {#viz3}
+
+*How much time are people actually spending in these places?*
+
+The tent pictogram converts "user days" : one person spending one full day at a reserve into a block of colored tent icons. For example, one participant spending 7 days at one reserve is equal to 7 user days. Each tent represents 1,000 user days. The icon grid makes the total feel tangible rather than abstract, and the reserve-color coding lets viewers immediately see which sites carry the heaviest use.
+
+```{r viz3-pictogram}
+# ===================================================================
+# VIZ 3 — Block Tent Pictogram: User Days by Reserve
+# ===================================================================
+
+uds_summary <- rams_sites |>
+  group_by(ucsb_reserve) |>
+  summarise(total_u_ds = sum(total_u_ds, na.rm = TRUE), .groups = "drop") |>
+  mutate(
+    reserve_name = case_when(
+      ucsb_reserve == "copr"      ~ "Coal Oil Point",
+      ucsb_reserve == "csmr"      ~ "Carpinteria Salt Marsh",
+      ucsb_reserve == "rmr"       ~ "Rancho Marino",
+      ucsb_reserve == "scir"      ~ "Santa Cruz Island",
+      ucsb_reserve == "sedg"      ~ "Sedgwick",
+      ucsb_reserve == "snarl"     ~ "SNARL",
+      ucsb_reserve == "valentine" ~ "Valentine",
+      TRUE                        ~ ucsb_reserve
+    ),
+    icons        = round(total_u_ds / 1000),
+    reserve_name = factor(reserve_name, levels = names(reserve_colors))
+  ) |>
+  arrange(desc(total_u_ds))
+
+n_cols <- 12  # tents per row — adjust to change the block shape
+
+reserve_assignments <- uds_summary |>
+  mutate(
+    cell_end   = cumsum(icons),
+    cell_start = lag(cell_end, default = 0) + 1
+  ) |>
+  rowwise() |>
+  mutate(cell_id = list(seq(cell_start, cell_end))) |>
+  unnest(cell_id) |>
+  select(cell_id, reserve_name)
+
+total_icons <- sum(uds_summary$icons)
+
+block_df <- tibble(cell_id = seq_len(total_icons)) |>
+  left_join(reserve_assignments, by = "cell_id") |>
+  mutate(
+    col   = (cell_id - 1) %% n_cols,
+    row   = (cell_id - 1) %/% n_cols,
+    x     = col,
+    y     = -row,
+    # [FILL IN: confirm tent_icon1.png is in /assets folder]
+    image = here::here("assets", "tent_icon1.png")
+  )
+
+viz_pictogram <- ggplot(block_df, aes(x = x, y = y)) +
+  geom_image(
+    aes(image = image, colour = reserve_name),
+    size = 0.06,
+    asp  = 1.5
+  ) +
+  geom_point(aes(color = reserve_name), size = 0, alpha = 0) +
+  scale_colour_manual(values = reserve_colors, name = NULL) +
+  guides(
+    colour = guide_legend(
+      nrow         = 2,
+      override.aes = list(size = 6, alpha = 1, shape = 15)
+    )
+  ) +
+  coord_equal() +
+  labs(
+    title    = "Nights & Days in the Field",
+    subtitle = "One user day = one person spending one day at a reserve | Each tent = 1,000 user days", 
+    caption  = "Tent icon by andriwidodo from the Noun Project"
+  ) +
+  theme_nrs_void() +
+  theme(
+    legend.position  = "bottom",
+    plot.background  = element_rect(fill = "transparent", color = NA),
+    panel.background = element_rect(fill = "transparent", color = NA)
+  )
+
+viz_pictogram
+```
+
+::: callout-tip
+**Design note:** The `ggimage` approach uses a PNG tent icon with `colour` applied as a tint overlay — this requires the source icon to be near-black/dark to accept the color mapping faithfully. If you swap the icon, test the tinting behavior first with a single-color version.
+:::
+
+```{r viz3-summary, echo=TRUE}
+# Total user days across all reserves
+uds_summary |>
+  summarise(total_user_days = sum(total_u_ds))
+```
+
+------------------------------------------------------------------------
+
+### #4 Conservation Via Collaboration {#viz4}
+
+*Where are the reserves, and how many partnerships does each one have?*
+
+A minimal California outline map plots each reserve as a colored point. The map of the reserves, listing the partnerships serves as a visual anchor that orients viewers geographically without competing with the data-dense Sankey. Partnership counts (`n =`) annotate each point.
+
+```{r viz4-map}
+#| fig-width: 6
+#| fig-height: 8
+# ===================================================================
+# VIZ 4 — Map: Reserve Locations with Partnership Counts
+# ===================================================================
+
+org_summary <- public_user_raw |>
+  group_by(ucsb_reserve) |>
+  summarise(n_orgs = n_distinct(org_name), .groups = "drop")
+
+centroids <- tribble(
+  ~ucsb_reserve, ~lon,       ~lat,
+  "copr",        -119.8760,   34.4073,
+  "csmr",        -119.4957,   34.3916,
+  "rmr",         -121.0075,   35.5412,
+  "scir",        -119.7286,   34.0069,
+  "sedg",        -120.0416,   34.6916,
+  "snarl",       -118.8340,   37.6133,
+  "valentine",   -118.5780,   37.4690
+) |>
+  left_join(org_summary, by = "ucsb_reserve") |>
+  mutate(
+    reserve_name = case_when(
+      ucsb_reserve == "copr"      ~ "Coal Oil Point",
+      ucsb_reserve == "csmr"      ~ "Carpinteria Salt Marsh",
+      ucsb_reserve == "rmr"       ~ "Rancho Marino",
+      ucsb_reserve == "scir"      ~ "Santa Cruz Island",
+      ucsb_reserve == "sedg"      ~ "Sedgwick",
+      ucsb_reserve == "snarl"     ~ "SNARL",
+      ucsb_reserve == "valentine" ~ "Valentine"
+    )
+  )
+
+centroids_sf <- centroids |>
+  st_as_sf(coords = c("lon", "lat"), crs = 4326)
+
+ca <- states(cb = TRUE) |>
+  dplyr::filter(NAME == "California") |>
+  st_transform(crs = 4326)
+
+library(ggrepel)
+
+partner_map <- ggplot() +
+  geom_sf(
+    data      = ca,
+    fill      = "#f5f2eb",
+    color     = nrs_gold,
+    linewidth = 0.8
+  ) +
+  geom_sf(
+    data  = centroids_sf,
+    aes(color = reserve_name),
+    size  = 4,
+    shape = 16
+  ) +
+  geom_label_repel(
+    data         = centroids,
+    aes(x = lon, y = lat,
+        label = paste0(reserve_name, "\nn = ", n_orgs),
+        color = reserve_name),
+    size         = 3,
+    fontface     = "bold",
+    fill         = "#ffffffcc",  # white with slight transparency
+    label.size   = 0.2,
+    label.padding = unit(0.2, "lines"),
+    box.padding  = unit(0.4, "lines"),
+    show.legend  = FALSE,
+    seed         = 42            # keeps label positions stable on re-render
+  ) +
+  scale_color_manual(values = reserve_colors, name = NULL) +
+  guides(
+    color = guide_legend(
+      nrow         = 2,
+      override.aes = list(size = 5, shape = 15)
+    )
+  ) +
+  labs(
+    title    = "Conservation through Collaboration",
+    subtitle = "Across 7 reserves, every site is woven into its local community",
+    caption  = "n = number of partnerships"
+  ) +
+  theme_nrs_void() +
+  theme(
+    legend.position  = "bottom",
+    plot.background  = element_rect(fill = "transparent", color = NA),
+    panel.background = element_rect(fill = "transparent", color = NA),
+    plot.title    = element_text(size = 14),
+    plot.subtitle = element_text(size = 10),
+     legend.text   = element_text(size = 8),
+    legend.key.size = unit(0.4, "cm")
+  )
+
+partner_map
+```
+
+::: callout-tip
+**Design note:** The `tigris` package pulls the California boundary directly from the Census Bureau, so an internet connection is needed on first render (cached after). The `cb = TRUE` argument uses a simplified cartographic boundary, which was ultimately fine for infographic scale, but not for analysis.
+:::
+
+```{r viz4-summary, echo=TRUE}
+# Partnership count by reserve
+centroids |>
+  select(reserve_name, n_orgs) |>
+  arrange(desc(n_orgs))
+```
+
+<!-- [FILL IN: if you annotated individual reserves on the final map (with n= labels), include that layer here] -->
+
+------------------------------------------------------------------------
+
+## Saving Outputs
+
+All four visualizations were exported as PDFs for use in Affinity Designer, where they were assembled into the final infographic. PDF export via `cairo_pdf` preserves custom fonts and vector geometry.
+
+```{r save-outputs, eval=FALSE}
+# Run this block locally to regenerate all four output files.
+# Outputs are written to /figures — see README for folder structure.
+
+# Viz 1 — Stacked bar
+ggsave(here::here("figures", "viz1_binned_draft.pdf"), v1,
+       width = 27, height = 7, bg = "NA")
+
+# Viz 2 — Sankey
+ggsave(here::here("figures", "viz2_partner_sankey.pdf"), viz_sankey,
+       width = 12, height = 8, bg = "transparent", device = cairo_pdf)
+
+# Viz 3 — Pictogram
+ggsave(here::here("figures", "viz3_userdays_pictogram.pdf"), viz_pictogram,
+       width = 11, height = 10, bg = "transparent")
+
+# Viz 4 — Map
+ggsave(here::here("figures", "viz4_partner_map.pdf"), partner_map,
+       width = 8, height = 11, bg = "transparent")
+```
+
+------------------------------------------------------------------------
+
+## The Infographic
+
+The final infographic was assembled in Affinity Designer, placing all four visualizations within the existing UCSB NRS brand framework. The layout preserves the original headline messaging while adding the data layer that shows scope, reach, and engagement across the system.
+
+![](assets/ramnath_nrs_infographic.png)
+
+\[UCSB NRS Infographic FY 2024–25\](assets/ramnath_nrs_infographic.png){fig-alt="UCSB NRS infographic showing visitor data, partnerships, user days, and reserve locations for FY 2024-25."}
+
+The original infographic layout and visual structure were preserved and the four R-generated visualizations were dropped in and refined in Affinity Designer. A banner image was added at the top to set the scene. Annotations were added in Kamal (Google Fonts) to maintain typographic consistency with the NRS brand. The tent pictogram was reorganized to separate user days by campsite. Stratum labels were added directly to the Sankey in Affinity following the NRS color palette, and the reserve map was updated to include site photography alongside the partnership counts.
+
+## Exploratory Visualizations
+
+The following were developed and tested but ultimately left out of the final infographic — either for space, clarity, or because a different visual told the story better.
+
+::: callout-note
+Code chunks in this section are set to `eval: false` — they are preserved for documentation but not rendered in this output. Some chunks have dependency or rendering conflicts with the main document and are best run individually in RStudio. These are offered as inspiration rather than plug-and-play code — if you're picking this workflow up for a future year, you may find yourself tweaking the approach anyway as the data and design needs evolve. \[From Data to Viz\](https://www.data-to-viz.com/) and the \[Data Viz Project\](https://datavizproject.com/) were helpful references when exploring possible visual forms.
+:::
+
+### **Viz 1 Explorations — Who Visits the Reserves?** 
+
+\*\*Faceted bar chart\*\* : The first attempt at the visitor breakdown kept each visitor type as its own row, faceted by group. It was accurate but too granular
+for a public-facing infographic but the detail obscured the broader pattern of who the reserves actually serve.
+
+```{r}
+#| label: viz1-faceted
+#| code-fold: true
+#| eval: false 
+
+  mutate(
+    visitor_group = case_when(
+      visitor_type %in% c(
+        "Faculty",
+        "Research Scientist/Post Doc",
+        "Research Assistant (non-student/faculty/postdoc)",
+        "Graduate Student"
+      )                                                        ~ "Research",
+      visitor_type %in% c(
+        "Undergraduate Student",
+        "K-12 Instructor",
+        "K-12 Student"
+      )                                                        ~ "Education",
+      visitor_type %in% c(
+        "Professional", "Docent", "Volunteer", "Other",
+        "Reserve Staff"
+      )                                                        ~ "Public Service",
+      TRUE                                                     ~ "Other"
+    )
+  ) |>
+  select(visitor_type_clean, visitor_group,
+         uc_home_users, uc_other_users, csu_users,
+         ca_comm_college_users, other_ca_college_users,
+         out_of_state_college_users,
+         k12_school_users, ngo_users, government_users,
+         business_users, other_users) |>
+  pivot_longer(
+    cols      = ends_with("_users"),
+    names_to  = "institution",
+    values_to = "users"
+  ) |>
+  mutate(
+    institution = case_when(
+      institution == "uc_home_users"              ~ "UCSB Affiliates",
+      institution == "uc_other_users"             ~ "UC Affiliates",
+      institution == "csu_users"                  ~ "Cal State University",
+      institution == "ca_comm_college_users"      ~ "CA Community Colleges",
+      institution == "other_ca_college_users"     ~ "Other CA Colleges",
+      institution == "out_of_state_college_users" ~ "Out of State",
+      institution == "k12_school_users"           ~ "K-12 Schools",
+      institution == "ngo_users"                  ~ "NGO / Non-Profit",
+      institution == "government_users"           ~ "Government",
+      institution == "business_users"             ~ "Business",
+      institution == "other_users"                ~ "Other"
+    ),
+    visitor_type_clean = visitor_type_clean |>
+      str_replace_all("_", " ") |>
+      str_to_title() |>
+      str_replace("K 12", "K-12"),
+    visitor_type_clean = factor(visitor_type_clean, levels = c(
+      "Faculty", "Research Scientist Post Doc",
+      "Research Assistant", "Graduate Student",
+      "Undergraduate Student", "K-12 Instructor", "K-12 Student",
+      "Professional", "Docent", "Volunteer", "Other", "Reserve Staff"
+    )),
+    visitor_group = factor(visitor_group,
+                           levels = c("Research", "Education", "Public Service"))
+  ) |>
+  filter(users > 0)
+
+ggplot(education_long,
+       aes(x = visitor_type_clean, y = users, fill = institution)) +
+  geom_col() +
+  facet_grid(rows = vars(visitor_group), scales = "free_y", space = "free_y") +
+  coord_flip() +
+  scale_y_continuous(labels = scales::comma,
+                     expand = expansion(mult = c(0, 0.1))) +
+  scale_fill_manual(values = inst_colors, name = NULL) +
+  labs(title    = "UCSB NRS Reaches Beyond Campus",
+       subtitle = "FY 2024–25 | Total visitors by type and home institution",
+       x = NULL, y = "Total Users") +
+  theme_nrs(base_size = 12) +
+  theme(legend.position  = "bottom",
+        legend.direction = "horizontal",
+        legend.text      = element_text(size = 8),
+        panel.grid.major = element_blank(),
+        strip.text.y     = element_text(angle = 0, hjust = 0, face = "bold"),
+        strip.background = element_blank(),
+        panel.spacing    = unit(0.8, "lines")) +
+  guides(fill = guide_legend(nrow = 2, reverse = TRUE))
+```
+
+\*\*Circle packing\*\* : a \`ggraph\` hierarchy nesting institution circles inside visitor group rings. Visually interesting but hard to read, circle area comparisons are less intuitive than bar length, and the overlapping labels became unmanageable at infographic scale.
+
+```{r}
+#| label: viz1 circle packing
+#| code-fold: true
+#| eval: false 
+
+library(ggraph)
+library(igraph)
+
+circle_data 
+  mutate(
+    visitor_group = case_when(
+      visitor_type %in% c("Faculty", "Research Scientist/Post Doc",
+                          "Research Assistant (non-student/faculty/postdoc)",
+                          "Graduate Student")                  ~ "Research",
+      visitor_type %in% c("Undergraduate Student",
+                          "K-12 Instructor", "K-12 Student")  ~ "Education",
+      visitor_type %in% c("Professional", "Docent", "Volunteer",
+                          "Other", "Reserve Staff")           ~ "Public Service",
+      TRUE                                                     ~ "Other"
+    )
+  ) |>
+  select(visitor_group, uc_home_users, uc_other_users, csu_users,
+         ca_comm_college_users, other_ca_college_users,
+         out_of_state_college_users, k12_school_users,
+         ngo_users, government_users, business_users, other_users) |>
+  pivot_longer(cols = ends_with("_users"),
+               names_to = "institution", values_to = "users") |>
+  mutate(institution = case_when(
+    institution == "uc_home_users"              ~ "UCSB Affiliates",
+    institution == "uc_other_users"             ~ "UC Affiliates",
+    institution == "csu_users"                  ~ "Cal State University",
+    institution == "ca_comm_college_users"      ~ "CA Community Colleges",
+    institution == "other_ca_college_users"     ~ "Other CA Colleges",
+    institution == "out_of_state_college_users" ~ "Out of State",
+    institution == "k12_school_users"           ~ "K-12 Schools",
+    institution == "ngo_users"                  ~ "NGO / Non-Profit",
+    institution == "government_users"           ~ "Government",
+    institution == "business_users"             ~ "Business",
+    institution == "other_users"                ~ "Community / Public"
+  )) |>
+  group_by(visitor_group, institution) |>
+  summarise(users = sum(users, na.rm = TRUE), .groups = "drop") |>
+  filter(users > 0)
+
+edges_l1 
+  distinct(visitor_group) |>
+  mutate(from = "root", to = visitor_group) |>
+  select(from, to)
+
+edges_l2 <- circle_data |>
+  mutate(from = visitor_group,
+         to   = paste(visitor_group, institution, sep = "__")) |>
+  select(from, to)
+
+vertices_all <- bind_rows(
+  tibble(name = "root", users = 0, node_type = "root",
+         visitor_group = NA_character_, institution = NA_character_),
+  circle_data |> distinct(visitor_group) |>
+    transmute(name = visitor_group, users = 0,
+              node_type = "group", visitor_group = visitor_group,
+              institution = NA_character_),
+  circle_data |>
+    transmute(name = paste(visitor_group, institution, sep = "__"),
+              users = users, node_type = "institution",
+              visitor_group = visitor_group, institution = institution)
+)
+
+graph <- graph_from_data_frame(bind_rows(edges_l1, edges_l2),
+                               vertices = vertices_all)
+
+ggraph(graph, layout = "circlepack", weight = users) +
+  geom_node_circle(aes(fill = depth), color = nrs_white, linewidth = 0.3) +
+  scale_fill_gradient(low = nrs_blue, high = nrs_gold, guide = "none") +
+  coord_equal() +
+  labs(title    = "UCSB NRS Reaches Beyond Campus",
+       subtitle = "FY 2024–25 | Visitors by group and home institution") +
+  theme_nrs_void()
+```
+
+### Viz 2 Explorations — Who Are the Partners?
+
+\*\*Packed bubbles\*\* : \`packcircles\` sized by number of organizations per institution type. Clean and colorful but lost the reserve-level dimension
+entirely — it collapsed all seven sites into a single summary, which wasn't the story.
+
+```{r}
+#| label: viz2 packed bubbles
+#| code-fold: true
+#| eval: false 
+
+institution_summary 
+  count(institution_type) |>
+  mutate(
+    radius = sqrt(n),
+    label  = case_when(
+      institution_type == "uc"                   ~ "UC",
+      institution_type == "ngo_non_profit"        ~ "NGO /\nNon-Profit",
+      institution_type == "k_12"                  ~ "K-12",
+      institution_type == "gov_agency"            ~ "Government",
+      institution_type == "out_of_state_college"  ~ "Out of\nState",
+      institution_type == "csu"                   ~ "CSU",
+      institution_type == "individual"            ~ "Individual",
+      institution_type == "business"              ~ "Business",
+      institution_type == "tribal_community"      ~ "Tribal\nCommunity",
+      institution_type == "ca_community_college"  ~ "CA Comm\nCollege",
+      institution_type == "tribal_gov"            ~ "Tribal\nGov",
+      TRUE                                        ~ institution_type
+    )
+  )
+
+packing 
+  mutate(x = packing$x, y = packing$y, radius = packing$radius)
+
+circle_polygons 
+  left_join(packed |> select(id = row_number(), institution_type, label, n),
+            by = "id")
+
+ggplot() +
+  geom_polygon(data = circle_polygons,
+               aes(x, y, group = id, fill = institution_type),
+               alpha = 0.85, color = "transparent") +
+  geom_text(data = packed,
+            aes(x, y, label = label),
+            family = "nunito", size = 3.5,
+            color = nrs_white, lineheight = 0.9, fontface = "bold") +
+  scale_fill_manual(values = inst_colors, guide = "none") +
+  coord_equal() +
+  theme_nrs_void()
+```
+
+\*\*Hexagonal bubbles\*\* : a honeycomb of institution types with opacity scaled
+to count. The alpha encoding was too subtle to read quickly, and the fixed
+grid layout made it feel arbitrary rather than data-driven.
+
+```{r}
+#| label: viz2 hex bubbles
+#| code-fold: true
+#| eval: false 
+
+institution_summary 
+  count(institution_type) |>
+  mutate(
+    alpha_scaled = scales::rescale(n, to = c(0.3, 0.9)),
+    label = case_when(
+      institution_type == "uc"                   ~ "UC",
+      institution_type == "ngo_non_profit"        ~ "NGO /\nNon-Profit",
+      institution_type == "k_12"                  ~ "K-12",
+      institution_type == "gov_agency"            ~ "Government",
+      institution_type == "out_of_state_college"  ~ "Out of\nState",
+      institution_type == "csu"                   ~ "CSU",
+      institution_type == "individual"            ~ "Individual",
+      institution_type == "business"              ~ "Business",
+      institution_type == "tribal_community"      ~ "Tribal\nCommunity",
+      institution_type == "ca_community_college"  ~ "CA Comm\nCollege",
+      institution_type == "tribal_gov"            ~ "Tribal\nGov",
+      TRUE                                        ~ institution_type
+    )
+  )
+
+hex_positions 
+  mutate(x = col * 1.5, y = row * sqrt(3)) |>
+  bind_cols(institution_summary)
+
+make_hexagon <- function(cx, cy, size = 1) {
+  angles <- seq(30, 360 + 30, by = 60) * pi / 180
+  data.frame(x = cx + size * cos(angles), y = cy + size * sin(angles))
+}
+
+hex_polygons 
+  rowwise() |>
+  mutate(hex = list(make_hexagon(x, y, size = 0.95))) |>
+  unnest(hex, names_sep = "_")
+
+ggplot() +
+  geom_polygon(data = hex_polygons,
+               aes(hex_x, hex_y, group = institution_type,
+                   fill = institution_type, alpha = alpha_scaled),
+               color = "transparent") +
+  geom_text(data = hex_positions,
+            aes(x, y, label = label),
+            family = "nunito", fontface = "bold",
+            size = 3, color = nrs_white, lineheight = 0.9) +
+  scale_fill_manual(values = inst_colors, guide = "none") +
+  scale_alpha_identity() +
+  coord_equal() +
+  theme_nrs_void()
+```
+
+\*\*Network diagram\*\* : a \`ggraph\` star layout with institution types at center and reserves as satellites, edge thickness encoding partner count. Showed the
+connections clearly but the layout was unstable and the overlapping edges made individual reserve profiles hard to read. The Sankey told the same story more
+cleanly.
+
+```{r}
+#| label: viz2 network diagram
+#| code-fold: true
+#| eval: false 
+
+library(ggraph)
+library(igraph)
+
+network_data <- public_user_raw |>
+  group_by(ucsb_reserve, institution_type) |>
+  summarise(n_orgs = n_distinct(org_name), .groups = "drop") |>
+  filter(!is.na(institution_type), !is.na(ucsb_reserve))
+
+edges <- network_data |>
+  transmute(from = institution_type, to = ucsb_reserve, weight = n_orgs)
+
+nodes_all <- bind_rows(
+  network_data |> distinct(institution_type) |>
+    transmute(name = institution_type, node_type = "institution",
+              label = str_to_upper(institution_type)),
+  network_data |> distinct(ucsb_reserve) |>
+    transmute(name = ucsb_reserve, node_type = "reserve",
+              label = str_to_upper(ucsb_reserve))
+)
+
+graph <- graph_from_data_frame(edges, vertices = nodes_all, directed = FALSE)
+
+set.seed(42)
+ggraph(graph, layout = "stress") +
+  geom_edge_link(aes(width = weight), alpha = 0.3, color = nrs_teal) +
+  geom_node_point(aes(color = node_type), size = 6) +
+  geom_node_text(aes(label = label), repel = TRUE,
+                 family = "nunito", size = 3, color = nrs_grey) +
+  scale_edge_width(range = c(0.5, 4), guide = "none") +
+  scale_color_manual(values = c("institution" = nrs_blue,
+                                "reserve"     = nrs_orange),
+                     guide  = "none") +
+  labs(title    = "Public Partners Across UCSB NRS Reserves",
+       subtitle = "Edge thickness = number of unique partner organizations") +
+  theme_nrs_void()
+```
+
+\*\*Radar chart\*\* : \`fmsb\` spider chart showing partnership diversity by reserve across institution types. Good for comparing reserve profiles simultaneously, but the overlapping polygons and base R rendering made it hard to style consistently with the rest of the NRS palette.
+
+```{r}
+#| label: viz2-radar
+#| code-fold: true
+#| eval: false
+# Note: renders via base R graphics — eval=FALSE to avoid conflicts
+# with the ragg device used for the rest of the document.
+# Run this chunk manually in RStudio to view.
+library(fmsb)
+
+radar_data 
+  group_by(ucsb_reserve, institution_type) |>
+  summarise(n_orgs = n_distinct(org_name), .groups = "drop") |>
+  filter(!is.na(institution_type), !is.na(ucsb_reserve)) |>
+  mutate(institution_type = case_when(
+    institution_type == "uc"                   ~ "UC",
+    institution_type == "ngo_non_profit"        ~ "NGO/Non-Profit",
+    institution_type == "k_12"                  ~ "K-12",
+    institution_type == "gov_agency"            ~ "Government",
+    institution_type == "out_of_state_college"  ~ "Out of State",
+    institution_type == "csu"                   ~ "CSU",
+    institution_type == "individual"            ~ "Individual",
+    institution_type == "business"              ~ "Business",
+    institution_type == "tribal_community"      ~ "Tribal Community",
+    institution_type == "ca_community_college"  ~ "CA Comm College",
+    TRUE                                        ~ institution_type
+  ))
+
+radar_wide 
+  pivot_wider(names_from = institution_type, values_from = n_orgs,
+              values_fill = 0) |>
+  column_to_rownames("ucsb_reserve")
+
+radar_wide <- bind_rows(
+  setNames(as.data.frame(t(rep(max(radar_wide), ncol(radar_wide)))),
+           names(radar_wide)),
+  setNames(as.data.frame(t(rep(0, ncol(radar_wide)))),
+           names(radar_wide)),
+  radar_wide
+)
+
+reserve_lines <- adjustcolor(unname(reserve_colors), alpha.f = 0.85)
+reserve_fills <- adjustcolor(unname(reserve_colors), alpha.f = 0.12)
+
+radarchart(radar_wide, axistype = 1,
+           pcol = reserve_lines, pfcol = reserve_fills, plwd = 2.5,
+           cglcol = nrs_gold, cglty = 3, cglwd = 0.6,
+           axislabcol = nrs_grey, caxislabels = NULL, vlcex = 0.8)
+
+title(main = "Partnership Diversity Across UCSB NRS Reserves",
+      col.main = nrs_blue, cex.main = 1.4, font.main = 2)
+```
+
+\*\*Chord diagram\*\*: \`circlize\` arc diagram connecting reserves to institution types, arc width encoding partner count. The most visually striking of the
+alternatives, but the circular layout made it hard to trace individual flows and impossible to label clearly at infographic scale.
+
+```{r}
+#| label: viz2-chord
+#| code-fold: true
+#| eval: false
+# Note: renders via base R graphics — eval=FALSE to avoid conflicts
+# with the ragg device. Run manually in RStudio to view.
+library(circlize)
+
+chord_data 
+  group_by(ucsb_reserve, institution_type) |>
+  summarise(n_orgs = n_distinct(org_name), .groups = "drop") |>
+  filter(!is.na(institution_type), !is.na(ucsb_reserve)) |>
+  mutate(
+    ucsb_reserve = str_to_upper(ucsb_reserve),
+    institution_type = case_when(
+      institution_type == "uc"                   ~ "UC",
+      institution_type == "ngo_non_profit"        ~ "NGO / Non-Profit",
+      institution_type == "k_12"                  ~ "K-12",
+      institution_type == "gov_agency"            ~ "Government",
+      institution_type == "out_of_state_college"  ~ "Out of State",
+      institution_type == "csu"                   ~ "CSU",
+      institution_type == "individual"            ~ "Individual",
+      institution_type == "business"              ~ "Business",
+      institution_type == "tribal_community"      ~ "Tribal Community",
+      institution_type == "ca_community_college"  ~ "CA Comm College",
+      TRUE                                        ~ institution_type
+    )
+  )
+
+chord_matrix 
+  pivot_wider(names_from = institution_type, values_from = n_orgs,
+              values_fill = 0) |>
+  column_to_rownames("ucsb_reserve") |>
+  as.matrix()
+
+circos.clear()
+chordDiagram(chord_matrix,
+             grid.col      = c(reserve_colors,
+                               setNames(unname(inst_colors[1:11]),
+                                        colnames(chord_matrix))),
+             transparency  = 0.45,
+             annotationTrack = "grid")
+circos.clear()
+```
+
+### Viz 3 Explorations — How Much Time Is Spent at the Reserves?
+
+\*\*Treemap\*\* : \`treemapify\` with tile area proportional to user days. Communicated the proportions well but felt static and blocky. The rectangular tiles didn't carry the
+same sense of accumulated time and presence that the tent pictogram did.
+
+```{r}
+#| label: viz3-treemap
+#| code-fold: true
+#| eval: false
+
+library(treemapify)
+
+uds_summary <- rams_sites |>
+  group_by(ucsb_reserve) |>
+  summarise(total_u_ds = sum(total_u_ds, na.rm = TRUE), .groups = "drop") |>
+  mutate(
+    reserve_name = case_when(
+      ucsb_reserve == "copr"      ~ "Coal Oil Point Reserve",
+      ucsb_reserve == "csmr"      ~ "Carpinteria Salt Marsh Reserve",
+      ucsb_reserve == "rmr"       ~ "Rancho Marino Reserve",
+      ucsb_reserve == "scir"      ~ "Santa Cruz Island Reserve",
+      ucsb_reserve == "sedg"      ~ "Sedgwick Reserve",
+      ucsb_reserve == "snarl"     ~ "Sierra Nevada Aquatic Research Laboratory",
+      ucsb_reserve == "valentine" ~ "Valentine Eastern Sierra Reserve",
+      TRUE                        ~ ucsb_reserve
+    ),
+    label = paste0(reserve_name, "\n", comma(total_u_ds), " user days")
+  )
+
+ggplot(uds_summary_tree,
+       aes(area = total_u_ds, fill = reserve_name, label = label)) +
+  geom_treemap() +
+  geom_treemap_text(family   = "nunito", fontface = "bold",
+                    color    = nrs_white, size = 12,
+                    place    = "centre", reflow = TRUE) +
+  scale_fill_manual(values = reserve_colors, guide = "none") +
+  theme_nrs_void()
+```
+
+\*\*Hexcomb\*\* : a honeycomb grid using \`ggforce::geom_regon\` where each hexagon represents 100 user days, colored by reserve. The hex shape felt more
+organic than the final block grid, but 100-unit increments produced too many cells to render cleanly, caling up to 1,000 per tent in the final version was better.
+
+```{r}
+#| label: viz3-hexcomb
+#| code-fold: true
+#| eval: false
+
+library(ggforce)
+
+uds_hex 
+  group_by(ucsb_reserve) |>
+  summarise(total_u_ds = sum(total_u_ds, na.rm = TRUE), .groups = "drop") |>
+  mutate(
+    reserve_name = case_when(
+      ucsb_reserve == "copr"      ~ "Coal Oil Point",
+      ucsb_reserve == "csmr"      ~ "Carpinteria Salt Marsh",
+      ucsb_reserve == "rmr"       ~ "Rancho Marino",
+      ucsb_reserve == "scir"      ~ "Santa Cruz Island",
+      ucsb_reserve == "sedg"      ~ "Sedgwick",
+      ucsb_reserve == "snarl"     ~ "SNARL",
+      ucsb_reserve == "valentine" ~ "Valentine",
+      TRUE                        ~ ucsb_reserve
+    ),
+    icons        = round(total_u_ds / 1000),
+    reserve_name = factor(reserve_name, levels = names(reserve_colors))
+  ) |>
+  arrange(desc(total_u_ds))
+
+total_icons <- sum(uds_hex$icons)
+n_cols      <- ceiling(sqrt(total_icons * 1.2))
+hex_size    <- 1
+
+all_centers <- expand.grid(
+  col = seq_len(n_cols),
+  row = seq_len(ceiling(total_icons / n_cols) + 2)
+) |>
+  mutate(
+    x = col * hex_size * sqrt(3) +
+        if_else(row %% 2 == 0, hex_size * sqrt(3) / 2, 0),
+    y = row * hex_size * 1.5
+  ) |>
+  arrange(row, col) |>
+  slice_head(n = total_icons) |>
+  mutate(cell_id = row_number())
+
+reserve_assignments 
+  mutate(cell_end   = cumsum(icons),
+         cell_start = lag(cell_end, default = 0) + 1) |>
+  rowwise() |>
+  mutate(cell_id = list(seq(cell_start, cell_end))) |>
+  unnest(cell_id) |>
+  select(cell_id, reserve_name)
+
+honeycomb_df 
+  left_join(reserve_assignments, by = "cell_id") |>
+  mutate(x = x - mean(x), y = y - mean(y))
+
+ggplot(honeycomb_df) +
+  geom_regon(aes(x0 = x, y0 = y, sides = 6,
+                 r = hex_size * 0.575, angle = pi / 6,
+                 fill = reserve_name),
+             color = nrs_white, linewidth = 0.2) +
+  scale_fill_manual(values = reserve_colors, name = NULL) +
+  guides(fill = guide_legend(nrow = 2,
+                             override.aes = list(size = 5, shape = 15))) +
+  coord_equal() +
+  labs(title    = "Nights & Days in the Field",
+       subtitle = "Each hexagon = 1,000 user days") +
+  theme_nrs_void() +
+  theme(legend.position = "bottom")
+```
+
+------------------------------------------------------------------------
+
+## Reflections & Next Steps
+
+<!-- [FILL IN: 2–4 sentences on what you would refine if you had more time — e.g., interactive version, updated annually from RAMS export, different visual form for the Sankey, etc.] -->
+
+This workflow is designed to be updated each fiscal year with a new RAMS export. The data cleaning steps are documented in `scripts/01_clean_rams.R` and `scripts/02_clean_partners.R` (see `/R` folder). To regenerate all figures, re-run the setup chunk and the four visualization chunks, then re-export via the Save Outputs block.
+
+------------------------------------------------------------------------
+
+## Acknowledgments
+
+Thank you to **Conner Philson** and the UCSB NRS team for sharing RAMS data and for generous feedback throughout the project. Advisor: **Alexandra Phillips**. Teaching assistant: **Emma Rigatti**, Bren School of Environmental Science & Management.
+
+Tent icon by **andriwidodo** via the [Noun Project](https://thenounproject.com).
+
+Heather Constable, Reserve Director of Sedgwick Reserve who organized a very generous visit and gave time to talk about reserve impacts under the Valley Oak trees.
+
+Tent icon in Visualization#3 by **andriwidodo** via the [Noun Project](https://thenounproject.com).
+
+Banner image in assembled infographic was inspired by a photograph by Matt Perko at Sedgwick Reserve.
+
+UCSB NRS color palettes was put together following 2015 UCSB NRS brand guidelines and complementary colors found through Cooler.
+
+------------------------------------------------------------------------
+
+*Data: RAMS platform, UC Nature, FY 2024–25. Visualizations: R (ggplot2, ggalluvial, ggimage, sf, tigris). Layout: Affinity Designer.*

@@ -6,12 +6,11 @@ data/
 
 # Figures
 figures/
-*.png
-*.pdf
-*.jpg
+
+# Assets — keep the folder but ignore large files if needed
+# assets/  ← don't ignore this
 
 # R artifacts
 *.RData
 *.Rhistory
 .Rproj.user/
-

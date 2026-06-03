@@ -150,5 +150,6 @@ TA: Emma Rigatti, Bren School of Environmental Science & Management
 ------------------------------------------------------------------------
 
 For questions about this workflow, reach out to Sarayu Ramnath at sramnath\@bren.ucsb.edu.
+@Sarayu-26 (updated June 2026)
 
 *ESM 449 Communication Capstone · Spring 2026 · Bren School, UC Santa Barbara*

@@ -26,6 +26,9 @@ execute:
   echo: true
   warning: false
   message: false
+editor: 
+  markdown: 
+    wrap: 72
 ---
 
 ```{r setup, include=FALSE}
@@ -46,7 +49,7 @@ options(tigris_use_cache = TRUE)
 # -------------------------------------------------------------------
 # Load Data
 # -------------------------------------------------------------------
-# [FILL IN: confirm paths match your /data folder structure]
+# [confirm paths match user /data folder structure]
 rams_long       <- read_csv(here::here("data", "rams_fy2425_tidy_all.csv"))
 rams_sites      <- read_csv(here::here("data", "rams_fy2425_tidy_sites.csv"))
 rams_system     <- read_csv(here::here("data", "rams_fy2425_tidy_system.csv"))
@@ -200,61 +203,97 @@ theme_nrs_void <- function() {
 
 ------------------------------------------------------------------------
 
+![Rancho Marino under the stars (Matt
+Perko)](assets/Rancho-Marino_Matt-Perko__49A1240 (1).jpg){fig-align="center"
+width="325"}
+
 ## The Project
 
-The [UC Santa Barbara Natural Reserve System](https://nrs.ucsb.edu/) (UCSB NRS) is the largest manager within [UC Nature](https://ucnature.org/), stewarding seven reserves that span California's coastal bluffs, oak woodlands, high Sierra, and island ecosystems. These places are used for research, education, and community engagement — but much of that story was invisible to anyone outside the academic system.
+The [UC Santa Barbara Natural Reserve System](https://nrs.ucsb.edu/)
+(UCSB NRS) is the largest manager within [UC
+Nature](https://ucnature.org/), stewarding seven reserves that span
+California's coastal bluffs, oak woodlands, high Sierra, and island
+ecosystems. These places are used for research, education, and community
+engagement — but much of that story was invisible to anyone outside the
+academic system.
 
-This project was developed for Conner Philson and the UCSB NRS team as part of the ESM 449 Communication Capstone at the Bren School of Environmental Science & Management. The goal: build a suite of data visualizations that make the reserve system's reach legible to a broader public, and weave them into an updated infographic that the team can use and update.
+This project was developed with collaboration with Conner Philson and
+the UCSB NRS team as part of the ESM 449 Communication Capstone at the
+Bren School of Environmental Science & Management. The goal: build a
+suite of data visualizations that make the reserve system's reach
+legible to a broader public, and weave them into an updated infographic
+that the team can use and update.
 
 <!-- [FILL IN: add 1–2 sentences about what drew you to this project or why this communication challenge felt important to you personally] -->
 
 ::: callout-note
-**Data source:** All metrics come from [RAMS](https://rams.ucnature.org/), the UC Nature reserve management platform, for fiscal year 2024–25. Partner organization data was collected from the public use records maintained by each reserve.
+**Data source:** All metrics come from
+[RAMS](https://rams.ucnature.org/), the UC Nature reserve management
+platform, for fiscal year 2024–25. Partner organization data was
+collected from the public use records maintained by each reserve.
 :::
 
 ------------------------------------------------------------------------
 
 ## The Reserves
 
-UCSB NRS manages seven geographically and ecologically distinct reserves. Together, they host thousands of visitors each year across research, education, and public service activities.
+UCSB NRS manages seven geographically and ecologically distinct
+reserves. Together, they host thousands of visitors each year across
+research, education, and public service activities.
 
 | Reserve | Location | Habitat |
-|------------------------|------------------------|------------------------|
-| Coal Oil Point (COPR) | Goleta | Coastal dunes & wetlands |
-| Carpinteria Salt Marsh (CSMR) | Carpinteria | Salt marsh & estuary |
-| Rancho Marino (RMR) | Cambria | Coastal scrub & bluffs |
-| Santa Cruz Island (SCIR) | Channel Islands | Island chaparral & oak woodland |
-| Sedgwick | Santa Ynez Valley | Oak savanna & grassland |
-| SNARL | Mammoth Lakes | Subalpine forest & meadow |
-| Valentine | Bishop | High desert & riparian |
+|-----------------------------|-------------------|------------------------|
+| ![](assets/coal_oil_circle.png){width="67"}   Coal Oil Point (COPR) | Goleta, CA | Coastal dunes & wetlands |
+| ![](assets/carp_circle.png){width="67"}  Carpinteria Salt Marsh (CSMR) | Carpinteria, CA | Salt marsh & estuary |
+| ![](assets/rmr_circle.png){width="67"}    Rancho Marino (RMR) | Cambria, CA | Coastal scrub & bluffs |
+| ![](assets/sris_circle.png){width="67"}  Santa Cruz Island (SCIR) | Channel Islands National Park, CA | Island chaparral & oak woodland |
+| ![](assets/sedgwick_circle.png){width="67"}  Sedgwick | Santa Ynez Valley, CA | Oak savanna & grassland |
+| ![](assets/snarl_circle.png){width="67"}   SNARL | Mammoth Lakes, CA | Subalpine forest & meadow |
+| ![](assets/valentine_camp_circle.png){width="67"} Valentine Camp | Bishop, CA | High desert & riparian |
 
 ------------------------------------------------------------------------
 
 ## The Data
 
-Three datasets from RAMS were used across all visualizations. After export, each was cleaned and restructured in R before visualization.
+Three datasets from RAMS were used across all visualizations. After
+export, each was cleaned and restructured in R before visualization.
 
 ```{r data-preview, eval=FALSE}
 # Quick glimpse of each dataset shape
-# [FILL IN: uncomment and run locally to verify column names match your cleaning scripts]
+# [uncomment and run locally to verify column names match your cleaning scripts]
 # glimpse(rams_system)
 # glimpse(rams_sites)
 # glimpse(public_user_raw)
 ```
 
-**`rams_fy2425_tidy_system.csv`** — system-level visitor counts by visitor type and institution, used for Viz 1.
+**`rams_fy2425_tidy_system.csv`** — system-level visitor counts by
+visitor type and institution, used for Viz 1.
 
-**`rams_fy2425_tidy_sites.csv`** — site-level user day totals by reserve, used for Viz 3.
+**`rams_fy2425_tidy_sites.csv`** — site-level user day totals by
+reserve, used for Viz 3.
 
-**`public_user_groups_fy24-25.csv`** — one row per partner organization per reserve, with institution type, used for Viz 2 and Viz 4.
+**`public_user_groups_fy24-25.csv`** — one row per partner organization
+per reserve, with institution type, used for Viz 2 and Viz 4.
 
-<!-- [FILL IN: note any data limitations, known gaps, or caveats about the RAMS export — e.g., NAs in certain columns, how "user days" are defined, whether all reserves reported consistently] -->
+Growing up in California meant I was familiar with many of the
+ecosystems represented across UC Nature long before this project. Later,
+as an early-career scientist, field stations became places where I
+learned how research happens on the ground, from collecting data to
+connecting scientific questions with real-world conservation challenges.
+When I began working with the RAMS data, I became interested in the
+story behind the numbers. The data showed that these reserves serve not
+just university researchers, but support K–12 students, community
+colleges, nonprofits, government agencies, and local communities. Most
+people know the reserves exist, but not the many ways they are used. I
+wanted to help tell that broader story.
 
 ------------------------------------------------------------------------
 
 ## The Visualizations
 
-Four visualizations were developed and refined for inclusion in the infographic. Each was designed to communicate a distinct dimension of the reserve system's impact.
+Four visualizations were developed and refined for inclusion in the
+infographic. Each was designed to communicate a distinct dimension of
+the reserve system's impact.
 
 ------------------------------------------------------------------------
 
@@ -262,7 +301,13 @@ Four visualizations were developed and refined for inclusion in the infographic.
 
 *Who visits the reserves and where do they come from?*
 
-The stacked bar chart breaks down reserve visitors into UCSB NRS's three mission pillars: Research, Education, and Public Service, and shows the institutional origin of visitors within each group. A key finding: UCSB affiliates are only one slice of a much wider learning community, with educational institutions such as K–12 schools, community colleges, CSU campuses, NG
+The stacked bar chart breaks down reserve visitors into UCSB NRS's three
+mission pillars: Research, Education, and Public Service, and shows the
+institutional origin of visitors within each group. A key finding: UCSB
+affiliates are only one slice of a much wider learning community, with
+educational institutions such as K–12 schools, community colleges, CSU
+campuses, NGOs, and government agencies all represented in the visitor
+demographics.
 
 ```{r viz1-stacked-bar}
 #| fig-width: 10
@@ -374,17 +419,18 @@ v1 <- ggplot(education_long,
     legend.justification = "left",
     panel.grid.major     = element_blank(),
     plot.background      = element_blank(),
-    panel.background     = element_blank()
+    panel.background     = element_blank(),
+     plot.subtitle    = element_text(size = 12)
   ) +
   guides(fill = guide_legend(nrow = 2, reverse = TRUE))
 v1
 ```
 
 ::: callout-tip
-**Design note:** Percentage labels inside the bars were tested but removed to reduce visual clutter — the overall proportion story reads more cleanly without them. The `n =` annotation above each bar gives the raw count context.
+**Design note:** Percentage labels inside the bars were tested but
+removed to reduce visual clutter. The `n =` annotation above each bar
+gives the raw count context.
 :::
-
-<!-- [FILL IN: add a 2–3 sentence narrative about what this chart reveals — e.g., which visitor group surprised you, any notable institution patterns] -->
 
 ------------------------------------------------------------------------
 
@@ -392,7 +438,11 @@ v1
 
 *How do partnerships flow from each reserve to the broader community?*
 
-The Sankey (alluvial) diagram maps the 131 partner organizations recorded in RAMS from reserves on the left to institution type on the right. Flow width encodes the number of unique organizations. This visualization makes visible something that raw counts can't: that every reserve has a distinctive partnership profile.
+The Sankey (alluvial) diagram maps the 131 partner organizations
+recorded in RAMS from reserves on the left to institution type on the
+right. Flow width encodes the number of unique organizations. This
+visualization makes visible something that raw counts can't: that every
+reserve has a distinctive partnership profile.
 
 ```{r viz2-sankey}
 #| fig-width: 12
@@ -478,7 +528,14 @@ viz_sankey
 ```
 
 ::: callout-tip
-**Design note:** An earlier iteration used `ggforce::geom_parallel_sets()` but `ggalluvial` gave finer control over flow curves at infographic scale. The reserve → institution direction keeps reserves as the subject of the sentence. Stratum labels were added in Affinity Designer following NRS palette and typography guidelines but the in-plot text was removed due to a memory error in R that couldn't be resolved without compromising font rendering across the rest of the document.
+**Design note:** An earlier iteration used
+`ggforce::geom_parallel_sets()` but `ggalluvial` gave finer control over
+flow curves at infographic scale. The reserve → institution direction
+keeps reserves as the subject of the sentence. Stratum labels were added
+in Affinity Designer following NRS palette and typography guidelines but
+the in-plot text was removed due to a memory error in R that couldn't be
+resolved without compromising font rendering across the rest of the
+document.
 :::
 
 ```{r viz2-summary, echo=TRUE}
@@ -510,15 +567,20 @@ public_user_raw |>
   ) 
 ```
 
-<!-- [FILL IN: note any data quality issues found during the 131 vs. 121 discrepancy investigation — was it resolved? what caused it?] -->
-
 ------------------------------------------------------------------------
 
 ### #3 Nights & Days in the Field {#viz3}
 
 *How much time are people actually spending in these places?*
 
-The tent pictogram converts "user days" : one person spending one full day at a reserve into a block of colored tent icons. For example, one participant spending 7 days at one reserve is equal to 7 user days. Each tent represents 1,000 user days. The icon grid makes the total feel tangible rather than abstract, and the reserve-color coding lets viewers immediately see which sites carry the heaviest use.
+In one year, users logged 62,017 days at the reserves — that's 170 years
+of time spent in the field!
+
+The tent pictogram converts "user days" : one person spending one full
+day at a reserve into a block of colored tent icons. For example, one
+participant spending 7 days at one reserve is equal to 7 user days. Each
+tent represents 1,000 user days. The reserve-color coding lets viewers
+immediately see which sites recieve how many user days.
 
 ```{r viz3-pictogram}
 # ===================================================================
@@ -544,7 +606,7 @@ uds_summary <- rams_sites |>
   ) |>
   arrange(desc(total_u_ds))
 
-n_cols <- 12  # tents per row — adjust to change the block shape
+n_cols <- 12  # tents per row — you can adjust to change the block shape
 
 reserve_assignments <- uds_summary |>
   mutate(
@@ -565,7 +627,7 @@ block_df <- tibble(cell_id = seq_len(total_icons)) |>
     row   = (cell_id - 1) %/% n_cols,
     x     = col,
     y     = -row,
-    # [FILL IN: confirm tent_icon1.png is in /assets folder]
+    # [confirm tent_icon1.png is in /assets folder]
     image = here::here("assets", "tent_icon1.png")
   )
 
@@ -590,17 +652,24 @@ viz_pictogram <- ggplot(block_df, aes(x = x, y = y)) +
     caption  = "Tent icon by andriwidodo from the Noun Project"
   ) +
   theme_nrs_void() +
-  theme(
+theme(
     legend.position  = "bottom",
     plot.background  = element_rect(fill = "transparent", color = NA),
-    panel.background = element_rect(fill = "transparent", color = NA)
+    panel.background = element_rect(fill = "transparent", color = NA),
+    plot.title       = element_text(size = 14),
+    plot.subtitle    = element_text(size = 9),
+    plot.caption     = element_text(size = 8),
+    legend.text      = element_text(size = 8),
+    legend.key.size  = unit(0.4, "cm")
   )
-
 viz_pictogram
 ```
 
 ::: callout-tip
-**Design note:** The `ggimage` approach uses a PNG tent icon with `colour` applied as a tint overlay — this requires the source icon to be near-black/dark to accept the color mapping faithfully. If you swap the icon, test the tinting behavior first with a single-color version.
+**Design note:** The `ggimage` approach uses a PNG tent icon with
+`colour` applied as a tint overlay — so the source icon needs to be
+near-black/dark to accept the color mapping. If you swap the icon, try
+it first on a single color.
 :::
 
 ```{r viz3-summary, echo=TRUE}
@@ -615,7 +684,10 @@ uds_summary |>
 
 *Where are the reserves, and how many partnerships does each one have?*
 
-A minimal California outline map plots each reserve as a colored point. The map of the reserves, listing the partnerships serves as a visual anchor that orients viewers geographically without competing with the data-dense Sankey. Partnership counts (`n =`) annotate each point.
+A minimal California outline map plots each reserve as a colored point.
+The map of the reserves, listing the partnerships serves as a visual
+anchor that orients viewers geographically without competing with the
+data-dense Sankey. Partnership counts (`n =`) annotate each point.
 
 ```{r viz4-map}
 #| fig-width: 6
@@ -714,7 +786,11 @@ partner_map
 ```
 
 ::: callout-tip
-**Design note:** The `tigris` package pulls the California boundary directly from the Census Bureau, so an internet connection is needed on first render (cached after). The `cb = TRUE` argument uses a simplified cartographic boundary, which was ultimately fine for infographic scale, but not for analysis.
+**Design note:** The `tigris` package pulls the California boundary
+directly from the Census Bureau, so an internet connection is needed on
+first render (cached after). The `cb = TRUE` argument uses a simplified
+cartographic boundary, which was ultimately fine for infographic scale,
+but not for analysis.
 :::
 
 ```{r viz4-summary, echo=TRUE}
@@ -724,13 +800,13 @@ centroids |>
   arrange(desc(n_orgs))
 ```
 
-<!-- [FILL IN: if you annotated individual reserves on the final map (with n= labels), include that layer here] -->
-
 ------------------------------------------------------------------------
 
 ## Saving Outputs
 
-All four visualizations were exported as PDFs for use in Affinity Designer, where they were assembled into the final infographic. PDF export via `cairo_pdf` preserves custom fonts and vector geometry.
+All four visualizations were exported as PDFs for use in Affinity
+Designer, where they were assembled into the final infographic. PDF
+export via `cairo_pdf` preserves custom fonts and vector geometry.
 
 ```{r save-outputs, eval=FALSE}
 # Run this block locally to regenerate all four output files.
@@ -757,26 +833,53 @@ ggsave(here::here("figures", "viz4_partner_map.pdf"), partner_map,
 
 ## The Infographic
 
-The final infographic was assembled in Affinity Designer, placing all four visualizations within the existing UCSB NRS brand framework. The layout preserves the original headline messaging while adding the data layer that shows scope, reach, and engagement across the system.
+The final infographic was assembled in Affinity Designer, placing all
+four visualizations within the existing UCSB NRS brand framework. The
+layout preserves the original headline messaging while adding the data
+layer that shows scope, reach, and engagement across the system.
 
 ![](assets/ramnath_nrs_infographic.png)
 
-\[UCSB NRS Infographic FY 2024–25\](assets/ramnath_nrs_infographic.png){fig-alt="UCSB NRS infographic showing visitor data, partnerships, user days, and reserve locations for FY 2024-25."}
+\![UCSB NRS Infographic FY
+2024–25\](assets/ramnath_nrs_infographic.png){fig-alt="UCSB NRS
+infographic showing visitor data, partnerships, user days, and reserve
+locations for FY 2024-25."}
 
-The original infographic layout and visual structure were preserved and the four R-generated visualizations were dropped in and refined in Affinity Designer. A banner image was added at the top to set the scene. Annotations were added in Kamal (Google Fonts) to maintain typographic consistency with the NRS brand. The tent pictogram was reorganized to separate user days by campsite. Stratum labels were added directly to the Sankey in Affinity following the NRS color palette, and the reserve map was updated to include site photography alongside the partnership counts.
+The original infographic layout and visual structure were preserved and
+the four R-generated visualizations were dropped in and refined in
+Affinity Designer. A banner image was added at the top to set the scene.
+Annotations were added in Kamal (Google Fonts) to maintain typographic
+consistency with the NRS brand. The tent pictogram was reorganized to
+separate user days by campsite. Stratum labels were added directly to
+the Sankey in Affinity following the NRS color palette, and the reserve
+map was updated to include site photography alongside the partnership
+counts.
 
 ## Exploratory Visualizations
 
-The following were developed and tested but ultimately left out of the final infographic — either for space, clarity, or because a different visual told the story better.
+The following were developed and tested but ultimately left out of the
+final infographic — either for space, clarity, or because a different
+visual told the story better.
 
 ::: callout-note
-Code chunks in this section are set to `eval: false` — they are preserved for documentation but not rendered in this output. Some chunks have dependency or rendering conflicts with the main document and are best run individually in RStudio. These are offered as inspiration rather than plug-and-play code — if you're picking this workflow up for a future year, you may find yourself tweaking the approach anyway as the data and design needs evolve. \[From Data to Viz\](https://www.data-to-viz.com/) and the \[Data Viz Project\](https://datavizproject.com/) were helpful references when exploring possible visual forms.
+Code chunks in this section are set to `eval: false` — they are
+preserved for documentation but not rendered in this output. Some chunks
+have dependency or rendering conflicts with the main document and are
+best run individually in RStudio. These are offered as inspiration
+rather than plug-and-play code — if you're picking this workflow up for
+a future year, you may find yourself tweaking the approach anyway as the
+data and design needs evolve. \[From Data to
+Viz\](https://www.data-to-viz.com/) and the \[Data Viz
+Project\](https://datavizproject.com/) were helpful references when
+exploring possible visual forms.
 :::
 
-### **Viz 1 Explorations — Who Visits the Reserves?** 
+### **Viz 1 Explorations — Who Visits the Reserves?**
 
-\*\*Faceted bar chart\*\* : The first attempt at the visitor breakdown kept each visitor type as its own row, faceted by group. It was accurate but too granular
-for a public-facing infographic but the detail obscured the broader pattern of who the reserves actually serve.
+\*\*Faceted bar chart\*\* : The first attempt at the visitor breakdown
+kept each visitor type as its own row, faceted by group. It was accurate
+but too granular for a public-facing infographic but the detail obscured
+the broader pattern of who the reserves actually serve.
 
 ```{r}
 #| label: viz1-faceted
@@ -865,7 +968,10 @@ ggplot(education_long,
   guides(fill = guide_legend(nrow = 2, reverse = TRUE))
 ```
 
-\*\*Circle packing\*\* : a \`ggraph\` hierarchy nesting institution circles inside visitor group rings. Visually interesting but hard to read, circle area comparisons are less intuitive than bar length, and the overlapping labels became unmanageable at infographic scale.
+\*\*Circle packing\*\* : a \`ggraph\` hierarchy nesting institution
+circles inside visitor group rings. Visually interesting but hard to
+read, circle area comparisons are less intuitive than bar length, and
+the overlapping labels became unmanageable at infographic scale.
 
 ```{r}
 #| label: viz1 circle packing
@@ -948,8 +1054,10 @@ ggraph(graph, layout = "circlepack", weight = users) +
 
 ### Viz 2 Explorations — Who Are the Partners?
 
-\*\*Packed bubbles\*\* : \`packcircles\` sized by number of organizations per institution type. Clean and colorful but lost the reserve-level dimension
-entirely — it collapsed all seven sites into a single summary, which wasn't the story.
+\*\*Packed bubbles\*\* : \`packcircles\` sized by number of
+organizations per institution type. Clean and colorful but lost the
+reserve-level dimension entirely — it collapsed all seven sites into a
+single summary, which wasn't the story.
 
 ```{r}
 #| label: viz2 packed bubbles
@@ -996,9 +1104,10 @@ ggplot() +
   theme_nrs_void()
 ```
 
-\*\*Hexagonal bubbles\*\* : a honeycomb of institution types with opacity scaled
-to count. The alpha encoding was too subtle to read quickly, and the fixed
-grid layout made it feel arbitrary rather than data-driven.
+\*\*Hexagonal bubbles\*\* : a honeycomb of institution types with
+opacity scaled to count. The alpha encoding was too subtle to read
+quickly, and the fixed grid layout made it feel arbitrary rather than
+data-driven.
 
 ```{r}
 #| label: viz2 hex bubbles
@@ -1054,9 +1163,11 @@ ggplot() +
   theme_nrs_void()
 ```
 
-\*\*Network diagram\*\* : a \`ggraph\` star layout with institution types at center and reserves as satellites, edge thickness encoding partner count. Showed the
-connections clearly but the layout was unstable and the overlapping edges made individual reserve profiles hard to read. The Sankey told the same story more
-cleanly.
+\*\*Network diagram\*\* : a \`ggraph\` star layout with institution
+types at center and reserves as satellites, edge thickness encoding
+partner count. Showed the connections clearly but the layout was
+unstable and the overlapping edges made individual reserve profiles hard
+to read. The Sankey told the same story more cleanly.
 
 ```{r}
 #| label: viz2 network diagram
@@ -1100,7 +1211,11 @@ ggraph(graph, layout = "stress") +
   theme_nrs_void()
 ```
 
-\*\*Radar chart\*\* : \`fmsb\` spider chart showing partnership diversity by reserve across institution types. Good for comparing reserve profiles simultaneously, but the overlapping polygons and base R rendering made it hard to style consistently with the rest of the NRS palette.
+\*\*Radar chart\*\* : \`fmsb\` spider chart showing partnership
+diversity by reserve across institution types. Good for comparing
+reserve profiles simultaneously, but the overlapping polygons and base R
+rendering made it hard to style consistently with the rest of the NRS
+palette.
 
 ```{r}
 #| label: viz2-radar
@@ -1154,8 +1269,11 @@ title(main = "Partnership Diversity Across UCSB NRS Reserves",
       col.main = nrs_blue, cex.main = 1.4, font.main = 2)
 ```
 
-\*\*Chord diagram\*\*: \`circlize\` arc diagram connecting reserves to institution types, arc width encoding partner count. The most visually striking of the
-alternatives, but the circular layout made it hard to trace individual flows and impossible to label clearly at infographic scale.
+\*\*Chord diagram\*\*: \`circlize\` arc diagram connecting reserves to
+institution types, arc width encoding partner count. The most visually
+striking of the alternatives, but the circular layout made it hard to
+trace individual flows and impossible to label clearly at infographic
+scale.
 
 ```{r}
 #| label: viz2-chord
@@ -1204,8 +1322,10 @@ circos.clear()
 
 ### Viz 3 Explorations — How Much Time Is Spent at the Reserves?
 
-\*\*Treemap\*\* : \`treemapify\` with tile area proportional to user days. Communicated the proportions well but felt static and blocky. The rectangular tiles didn't carry the
-same sense of accumulated time and presence that the tent pictogram did.
+\*\*Treemap\*\* : \`treemapify\` with tile area proportional to user
+days. Communicated the proportions well but felt static and blocky. The
+rectangular tiles didn't carry the same sense of accumulated time and
+presence that the tent pictogram did.
 
 ```{r}
 #| label: viz3-treemap
@@ -1241,8 +1361,11 @@ ggplot(uds_summary_tree,
   theme_nrs_void()
 ```
 
-\*\*Hexcomb\*\* : a honeycomb grid using \`ggforce::geom_regon\` where each hexagon represents 100 user days, colored by reserve. The hex shape felt more
-organic than the final block grid, but 100-unit increments produced too many cells to render cleanly, caling up to 1,000 per tent in the final version was better.
+\*\*Hexcomb\*\* : a honeycomb grid using \`ggforce::geom_regon\` where
+each hexagon represents 100 user days, colored by reserve. The hex shape
+felt more organic than the final block grid, but 100-unit increments
+produced too many cells to render cleanly, caling up to 1,000 per tent
+in the final version was better.
 
 ```{r}
 #| label: viz3-hexcomb
@@ -1318,26 +1441,62 @@ ggplot(honeycomb_df) +
 
 ## Reflections & Next Steps
 
-<!-- [FILL IN: 2–4 sentences on what you would refine if you had more time — e.g., interactive version, updated annually from RAMS export, different visual form for the Sankey, etc.] -->
+If this work were extended, future contributors could explore additional
+ways of presenting the RAMS data beyond the current filters, including
+alternative visual forms that highlight different dimensions of use
+across the reserves. It could also be adapted to incorporate future RAMS
+updates so the visualization continues to reflect ongoing use of the
+UCSB Natural Reserve System.
 
-This workflow is designed to be updated each fiscal year with a new RAMS export. The data cleaning steps are documented in `scripts/01_clean_rams.R` and `scripts/02_clean_partners.R` (see `/R` folder). To regenerate all figures, re-run the setup chunk and the four visualization chunks, then re-export via the Save Outputs block.
+This workflow is designed to be updated each fiscal year with a new RAMS
+export. The data cleaning steps are documented in
+`scripts/01_clean_rams.R` and `scripts/02_clean_partners.R` (see `/R`
+folder). To regenerate all figures, re-run the setup chunk and the four
+visualization chunks, then re-export via the Save Outputs block.
 
 ------------------------------------------------------------------------
 
 ## Acknowledgments
 
-Thank you to **Conner Philson** and the UCSB NRS team for sharing RAMS data and for generous feedback throughout the project. Advisor: **Alexandra Phillips**. Teaching assistant: **Emma Rigatti**, Bren School of Environmental Science & Management.
+Thank you to **Conner Philson** and the UCSB NRS team for sharing RAMS
+data and for generous feedback throughout the project. Advisor:
+**Alexandra Phillips**. Teaching assistant: **Emma Rigatti**, Bren
+School of Environmental Science & Management.
 
-Tent icon by **andriwidodo** via the [Noun Project](https://thenounproject.com).
+Heather Constable, Reserve Director of Sedgwick Reserve who organized a
+very generous visit and gave time to talk about reserve impacts under
+the Valley Oak trees.
 
-Heather Constable, Reserve Director of Sedgwick Reserve who organized a very generous visit and gave time to talk about reserve impacts under the Valley Oak trees.
+Tent icon in Visualization#3 by **andriwidodo** via the [Noun
+Project](https://thenounproject.com).
 
-Tent icon in Visualization#3 by **andriwidodo** via the [Noun Project](https://thenounproject.com).
+Banner image in assembled infographic was inspired by a photograph by
+Matt Perko at Sedgwick Reserve.
 
-Banner image in assembled infographic was inspired by a photograph by Matt Perko at Sedgwick Reserve.
-
-UCSB NRS color palettes was put together following 2015 UCSB NRS brand guidelines and complementary colors found through Cooler.
+UCSB NRS color palettes was put together following 2015 UCSB NRS brand
+guidelines and complementary colors found through Cooler.
 
 ------------------------------------------------------------------------
 
-*Data: RAMS platform, UC Nature, FY 2024–25. Visualizations: R (ggplot2, ggalluvial, ggimage, sf, tigris). Layout: Affinity Designer.*
+## Author 
+
+**Sarayu Ramnath** is a Master of Environmental Science and Management
+graduate from the Bren School of Environmental Science & Management at
+the University of California, Santa Barbara, specializing in coastal
+resource management and a focus in environmental communication. Her work
+spans marine conservation and applied research projects along the
+California coast, with a focus on science communication and data
+visualization. She is interested in using visual storytelling to make
+environmental data accessible , which shaped her work on this project
+exploring the broader impact of the UCSB Natural Reserve System. Her
+favorite activities at UCSB Natural Reserves include surfing at Sands
+and Devereux, tidepooling at Coal Oil Point, and birdwatching in the oak
+savanna of Sedgwick Reserve.
+
+This project is part of the UCSB Natural Reserve System GitHub
+repository @UCSB-NRS, and more of her work can be found at \@sarayu-26.
+
+------------------------------------------------------------------------
+
+*Data: RAMS platform, UC Nature, FY 2024–25. Visualizations: R (ggplot2,
+ggalluvial, ggimage, sf, tigris). Layout: Affinity Designer.*

@@ -204,7 +204,7 @@ theme_nrs_void <- function() {
 ------------------------------------------------------------------------
 
 ![Rancho Marino under the stars (Matt
-Perko)](assets/Rancho-Marino_Matt-Perko__49A1240 (1).jpg){fig-align="center"
+Perko)](assets/Rancho-Marino_Matt-Perko__49A1240%20(1).jpg){fig-align="center"
 width="325"}
 
 ## The Project
@@ -242,13 +242,13 @@ reserves. Together, they host thousands of visitors each year across
 research, education, and public service activities.
 
 | Reserve | Location | Habitat |
-|-----------------------------|-------------------|------------------------|
-| ![](assets/coal_oil_circle.png){width="67"}   Coal Oil Point (COPR) | Goleta, CA | Coastal dunes & wetlands |
-| ![](assets/carp_circle.png){width="67"}  Carpinteria Salt Marsh (CSMR) | Carpinteria, CA | Salt marsh & estuary |
-| ![](assets/rmr_circle.png){width="67"}    Rancho Marino (RMR) | Cambria, CA | Coastal scrub & bluffs |
-| ![](assets/sris_circle.png){width="67"}  Santa Cruz Island (SCIR) | Channel Islands National Park, CA | Island chaparral & oak woodland |
-| ![](assets/sedgwick_circle.png){width="67"}  Sedgwick | Santa Ynez Valley, CA | Oak savanna & grassland |
-| ![](assets/snarl_circle.png){width="67"}   SNARL | Mammoth Lakes, CA | Subalpine forest & meadow |
+|----|----|----|
+| ![](assets/coal_oil_circle.png){width="67"} Coal Oil Point (COPR) | Goleta, CA | Coastal dunes & wetlands |
+| ![](assets/carp_circle.png){width="67"} Carpinteria Salt Marsh (CSMR) | Carpinteria, CA | Salt marsh & estuary |
+| ![](assets/rmr_circle.png){width="67"} Rancho Marino (RMR) | Cambria, CA | Coastal scrub & bluffs |
+| ![](assets/sris_circle.png){width="67"} Santa Cruz Island (SCIR) | Channel Islands National Park, CA | Island chaparral & oak woodland |
+| ![](assets/sedgwick_circle.png){width="67"} Sedgwick | Santa Ynez Valley, CA | Oak savanna & grassland |
+| ![](assets/snarl_circle.png){width="67"} SNARL | Mammoth Lakes, CA | Subalpine forest & meadow |
 | ![](assets/valentine_camp_circle.png){width="67"} Valentine Camp | Bishop, CA | High desert & riparian |
 
 ------------------------------------------------------------------------
@@ -1478,7 +1478,7 @@ guidelines and complementary colors found through Cooler.
 
 ------------------------------------------------------------------------
 
-## Author 
+## Author
 
 **Sarayu Ramnath** is a Master of Environmental Science and Management
 graduate from the Bren School of Environmental Science & Management at

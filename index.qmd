@@ -242,7 +242,7 @@ reserves. Together, they host thousands of visitors each year across
 research, education, and public service activities.
 
 | Reserve | Location | Habitat |
-|----|----|----|
+|------------------------|------------------------|------------------------|
 | ![](assets/coal_oil_circle.png){width="67"} Coal Oil Point (COPR) | Goleta, CA | Coastal dunes & wetlands |
 | ![](assets/carp_circle.png){width="67"} Carpinteria Salt Marsh (CSMR) | Carpinteria, CA | Salt marsh & estuary |
 | ![](assets/rmr_circle.png){width="67"} Rancho Marino (RMR) | Cambria, CA | Coastal scrub & bluffs |
@@ -838,12 +838,10 @@ four visualizations within the existing UCSB NRS brand framework. The
 layout preserves the original headline messaging while adding the data
 layer that shows scope, reach, and engagement across the system.
 
-![](assets/ramnath_nrs_infographic.png)
+![](assets/ramnath_nrs_infographic.jpg)
 
-\![UCSB NRS Infographic FY
-2024–25\](assets/ramnath_nrs_infographic.png){fig-alt="UCSB NRS
-infographic showing visitor data, partnerships, user days, and reserve
-locations for FY 2024-25."}
+*UCSB NRS infographic showing visitor data, partnerships, user days, and
+reserve locations for FY 2024-25.*
 
 The original infographic layout and visual structure were preserved and
 the four R-generated visualizations were dropped in and refined in
